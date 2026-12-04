@@ -1,0 +1,38 @@
+# Node.js
+node_modules/
+npm-debug.log*
+coverage/
+
+# Build outputs
+dist/
+build/
+.next/
+.expo/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+
+# Credentials
+*.pem
+*.key
+*.p12
+credentials.json
+serviceAccountKey.json
+
+# Logs
+*.log
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store

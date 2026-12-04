@@ -1,0 +1,118 @@
+name: eatify-devops
+
+services:
+
+  backend:
+    build:
+      context: ./backend
+
+    image: eatify-backend:v1
+
+    container_name: eatify-backend
+
+    env_file:
+      - ./backend/.env
+
+    ports:
+      - "127.0.0.1:4000:4000"
+
+    volumes:
+      - eatify-uploads:/app/uploads
+
+    networks:
+      - eatify-network
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+
+  customer-frontend:
+    build:
+      context: ./customer-frontend
+      args:
+        VITE_API_URL: /api
+        VITE_PAYPAL_CLIENT_ID: ${VITE_PAYPAL_CLIENT_ID}
+
+    image: eatify-customer:v1
+
+    container_name: eatify-customer
+
+    ports:
+      - "127.0.0.1:3000:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - eatify-network
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+
+  vendor-dashboard:
+    build:
+      context: ./vendor-dashboard
+      args:
+        VITE_API_URL: /api
+
+    image: eatify-vendor:v1
+
+    container_name: eatify-vendor
+
+    ports:
+      - "127.0.0.1:3001:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - eatify-network
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+
+networks:
+  eatify-network:
+    driver: bridge
+
+
+volumes:
+  eatify-uploads:
+    external: true
+    name: eatify-uploads

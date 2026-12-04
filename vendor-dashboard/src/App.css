@@ -1,0 +1,793 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* ============================================
+   CSS VARIABLES
+============================================ */
+:root {
+  --primary-gradient: linear-gradient(135deg, #1a9a8a 0%, #6366f1 50%, #a855f7 100%);
+  --sidebar-bg: #2d3748;
+  --sidebar-hover: #4a5568;
+  --card-bg: #ffffff;
+  --body-bg: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+  --text-dark: #1a202c;
+  --text-muted: #718096;
+  --border-color: #e2e8f0;
+  --success: #48bb78;
+  --danger: #f56565;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ============================================
+   GLOBAL STYLES
+============================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--body-bg);
+  min-height: 100vh;
+  color: var(--text-dark);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================
+   NAVBAR
+============================================ */
+.navSection {
+  height: 65px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--primary-gradient);
+  color: white;
+  padding: 0 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navSection .company {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.navSection .firmName h4 {
+  font-size: 0.95rem;
+  font-weight: 500;
+  opacity: 0.95;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.navSection .userAuth {
+  display: flex;
+  gap: 8px;
+}
+
+.navSection .userAuth span {
+  cursor: pointer;
+  padding: 8px 18px;
+  border-radius: 25px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.navSection .userAuth span:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+/* ============================================
+   LAYOUT
+============================================ */
+.collectionSection {
+  display: flex;
+  min-height: calc(100vh - 65px);
+}
+
+/* ============================================
+   SIDEBAR
+============================================ */
+.sideBarSection {
+  width: 220px;
+  min-width: 220px;
+  background: var(--sidebar-bg);
+  padding: 25px 15px;
+  color: white;
+}
+
+.sideBarSection ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sideBarSection ul li {
+  padding: 14px 20px;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.sideBarSection ul li:hover {
+  background: var(--sidebar-hover);
+  color: white;
+  transform: translateX(5px);
+}
+
+/* ============================================
+   MAIN CONTENT AREA
+============================================ */
+.loginSection,
+.registerSection,
+.firmSection {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: var(--body-bg);
+}
+
+/* ============================================
+   AUTH FORMS (Login/Register)
+============================================ */
+.authForm {
+  background: var(--card-bg);
+  padding: 40px 50px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  width: 100%;
+  max-width: 450px;
+  border: none;
+  margin: 0;
+}
+
+.authForm h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.authForm label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  margin-top: 15px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.authForm input[type="text"],
+.authForm input[type="email"],
+.authForm input[type="password"] {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: 'Poppins', sans-serif;
+  transition: all 0.3s ease;
+  height: auto;
+}
+
+.authForm input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.authForm input::placeholder {
+  color: #a0aec0;
+}
+
+.authForm br {
+  display: none;
+}
+
+.btnSubmit {
+  margin-top: 25px;
+}
+
+.btnSubmit button {
+  width: 100%;
+  padding: 14px;
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btnSubmit button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+}
+
+/* ============================================
+   TABLE FORMS (Add Firm/Add Product)
+============================================ */
+.tableForm {
+  background: var(--card-bg);
+  padding: 40px 50px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  width: 100%;
+  max-width: 550px;
+  border: none;
+  margin: 0;
+}
+
+.tableForm h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.tableForm label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  margin-top: 15px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.tableForm input[type="text"],
+.tableForm input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: 'Poppins', sans-serif;
+  transition: all 0.3s ease;
+  height: auto;
+  margin-bottom: 5px;
+}
+
+.tableForm input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.tableForm br {
+  display: none;
+}
+
+/* ============================================
+   CHECKBOX STYLING
+============================================ */
+.checkInp {
+  width: 100%;
+  margin: 15px 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+
+.checkInp > label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  width: auto;
+}
+
+.inputsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.checboxContainer,
+.regBoxContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f7fafc;
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  max-width: none;
+  width: auto;
+}
+
+.checboxContainer label,
+.regBoxContainer label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-dark);
+  margin: 0;
+  width: auto;
+  cursor: pointer;
+}
+
+.checboxContainer input[type="checkbox"],
+.checboxContainer input[type="radio"],
+.regBoxContainer input[type="checkbox"],
+.regBoxContainer input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #6366f1;
+}
+
+/* ============================================
+   WELCOME SECTION
+============================================ */
+.welcomeSection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 40px;
+  background: var(--body-bg);
+  text-align: center;
+}
+
+.welcomeSection h2 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 15px;
+}
+
+.welcomeSection p {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin: 8px 0;
+}
+
+/* ============================================
+   PRODUCTS TABLE
+============================================ */
+.product-table {
+  width: 100%;
+  max-width: 900px;
+  margin: 30px auto;
+  background: var(--card-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border-collapse: collapse;
+}
+
+.product-table th {
+  background: var(--sidebar-bg);
+  color: white;
+  padding: 16px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.product-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.product-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.product-table tbody tr:hover {
+  background: #f7fafc;
+}
+
+.product-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.product-table img {
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.product-table button {
+  padding: 8px 18px;
+  background: var(--danger);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.product-table button:hover {
+  background: #e53e3e;
+  transform: translateY(-2px);
+}
+
+/* ============================================
+   ERROR / NOT FOUND SECTION
+============================================ */
+.errorSection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 40px;
+  background: var(--body-bg);
+  text-align: center;
+}
+
+.errorSection img {
+  max-width: 300px;
+  margin-bottom: 30px;
+}
+
+.errorSection h1 {
+  font-size: 2rem;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+}
+
+.errorSection p {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.backButton {
+  margin-top: 25px;
+  padding: 12px 30px;
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.backButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+}
+
+/* ============================================
+   ALL PRODUCTS SECTION
+============================================ */
+.allProductsSection {
+  flex: 1;
+  padding: 30px;
+  background: var(--body-bg);
+  overflow-x: auto;
+}
+
+.allProductsSection h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+============================================ */
+@media (max-width: 992px) {
+  .sideBarSection {
+    width: 180px;
+    min-width: 180px;
+  }
+  
+  .authForm,
+  .tableForm {
+    max-width: 400px;
+    padding: 30px 35px;
+  }
+}
+
+@media (max-width: 768px) {
+  .navSection {
+    padding: 0 15px;
+    height: 60px;
+  }
+  
+  .navSection .company {
+    font-size: 1.1rem;
+  }
+  
+  .navSection .firmName h4 {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+  }
+  
+  .navSection .userAuth span {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+  
+  .collectionSection {
+    flex-direction: column;
+  }
+  
+  .sideBarSection {
+    width: 100%;
+    min-width: 100%;
+    padding: 15px;
+    display: flex;
+    overflow-x: auto;
+  }
+  
+  .sideBarSection ul {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  
+  .sideBarSection ul li {
+    white-space: nowrap;
+    padding: 10px 15px;
+    margin: 0;
+  }
+  
+  .loginSection,
+  .registerSection,
+  .firmSection {
+    padding: 30px 15px;
+  }
+  
+  .authForm,
+  .tableForm {
+    max-width: 100%;
+    padding: 25px 20px;
+    border-radius: 12px;
+  }
+  
+  .welcomeSection h2 {
+    font-size: 1.8rem;
+  }
+  
+  .product-table {
+    font-size: 0.85rem;
+  }
+  
+  .product-table th,
+  .product-table td {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .navSection {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 12px 15px;
+    gap: 10px;
+  }
+  
+  .navSection .firmName {
+    order: 3;
+    width: 100%;
+    text-align: center;
+  }
+  
+  .inputsContainer {
+    flex-direction: column;
+  }
+  
+  .checboxContainer,
+  .regBoxContainer {
+    width: 100%;
+  }
+  
+  .authForm h3,
+  .tableForm h2 {
+    font-size: 1.3rem;
+  }
+}
+
+/* ============================================
+   USER DETAILS / ORDERS SECTION
+============================================ */
+.userDetailsSection {
+  flex: 1;
+  padding: 30px;
+  background: var(--body-bg);
+  overflow-y: auto;
+}
+
+.userDetailsSection h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.ordersContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.orderCard {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.orderCard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.orderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.orderId {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-dark);
+}
+
+.orderStatus {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+}
+
+.customerInfo {
+  margin-bottom: 15px;
+}
+
+.customerInfo p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 5px 0;
+}
+
+.customerInfo strong {
+  color: var(--text-dark);
+}
+
+.orderItems {
+  margin-bottom: 15px;
+  padding: 12px;
+  background: #f7fafc;
+  border-radius: 8px;
+}
+
+.orderItems strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-dark);
+}
+
+.orderItems ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.orderItems li {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.orderItems li:last-child {
+  border-bottom: none;
+}
+
+.orderFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-top: 10px;
+}
+
+.totalAmount {
+  font-size: 1.1rem;
+  color: var(--text-dark);
+}
+
+.totalAmount strong {
+  color: #10b981;
+}
+
+.paymentMethod {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.statusUpdate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.statusUpdate label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.statusUpdate select {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-family: 'Poppins', sans-serif;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.statusUpdate select:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+@media (max-width: 768px) {
+  .ordersContainer {
+    grid-template-columns: 1fr;
+  }
+  
+  .userDetailsSection {
+    padding: 20px 15px;
+  }
+}
