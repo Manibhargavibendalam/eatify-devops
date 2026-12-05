@@ -58,3 +58,6 @@ helm/packages/*.tgz
 .env
 .env.*
 !.env.example
+
+# Generated vulnerability reports
+security/reports/

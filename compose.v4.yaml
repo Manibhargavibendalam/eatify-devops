@@ -1,0 +1,12 @@
+services:
+  backend:
+    image: eatify-backend:v4
+    environment:
+      STORAGE_DRIVER: local
+      AWS_EC2_METADATA_DISABLED: "true"
+
+  customer-frontend:
+    image: eatify-customer:v4
+
+  vendor-dashboard:
+    image: eatify-vendor:v4
