@@ -47,7 +47,6 @@ const Checkout = ({ cartItems = [], firmId, onOrderComplete, onClose }) => {
   };
 
   const createOrder = async (paymentMethodType) => {
-    try {
       const response = await fetch(`${API_URL}/order/${firmId}/create`, {
         method: "POST",
         headers: {
@@ -74,9 +73,6 @@ const Checkout = ({ cartItems = [], firmId, onOrderComplete, onClose }) => {
       } else {
         throw new Error(data.message || "Failed to create order");
       }
-    } catch (err) {
-      throw err;
-    }
   };
 
   const handleCODPayment = async () => {

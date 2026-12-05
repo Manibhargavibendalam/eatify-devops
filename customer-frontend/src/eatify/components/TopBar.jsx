@@ -1,17 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiShoppingCart, FiSearch, FiPackage } from 'react-icons/fi';
 
 const TopBar = ({ searchQuery, setSearchQuery }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => localStorage.getItem("user"));
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      setUser(storedUser);
-    }
-  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("user");

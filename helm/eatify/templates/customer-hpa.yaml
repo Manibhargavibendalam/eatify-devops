@@ -1,0 +1,36 @@
+{{- if .Values.customer.autoscaling.enabled }}
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+
+metadata:
+  name: customer-frontend-hpa
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "eatify.labels" . | nindent 4 }}
+
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: customer-frontend
+
+  minReplicas: {{ .Values.customer.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.customer.autoscaling.maxReplicas }}
+
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.customer.autoscaling.targetCPUUtilizationPercentage }}
+
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+
+    scaleDown:
+      stabilizationWindowSeconds: {{ .Values.customer.autoscaling.scaleDownStabilizationSeconds }}
+
+{{- end }}

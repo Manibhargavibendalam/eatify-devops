@@ -4,13 +4,6 @@ import TopBar from "../components/TopBar";
 import { FiArrowLeft, FiPackage, FiMapPin, FiClock, FiCheckCircle, FiShoppingBag, FiRefreshCw } from "react-icons/fi";
 import { API_URL } from "../api";
 
-const Orders = () => {
-  const [orders, setOrders] = useState([]);
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const navigate = useNavigate();
-
   const fetchOrdersFromDB = async (userEmail) => {
     try {
       const response = await fetch(`${API_URL}/order/customer/${userEmail}`);
@@ -44,7 +37,6 @@ const Orders = () => {
   };
 
   const loadOrders = async (userEmail) => {
-    setLoading(true);
     
     // Fetch from database
     const dbOrders = await fetchOrdersFromDB(userEmail);
@@ -78,33 +70,68 @@ const Orders = () => {
     
     // Sort by date - newest first
     const sortedOrders = mergedOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
-    setOrders(sortedOrders);
-    setLoading(false);
+    return sortedOrders;
   };
+
+
+const Orders = () => {
+  const [orders, setOrders] = useState([]);
+  const [user] = useState(() => localStorage.getItem("user"));
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const navigate = useNavigate();
 
   const handleRefresh = async () => {
     if (!user || refreshing) return;
+
     setRefreshing(true);
-    await loadOrders(user);
-    setRefreshing(false);
+
+    try {
+      const data = await loadOrders(user);
+      setOrders(data);
+    } catch (error) {
+      console.error("Failed to refresh orders", error);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (!storedUser) {
+    if (!user) {
       navigate("/login");
       return;
     }
-    setUser(storedUser);
-    loadOrders(storedUser);
-    
-    // Auto-refresh every 30 seconds to get latest status updates
-    const refreshInterval = setInterval(() => {
-      loadOrders(storedUser);
-    }, 30000);
-    
-    return () => clearInterval(refreshInterval);
-  }, [navigate]);
+
+    let active = true;
+
+    async function refreshOrders() {
+      try {
+        const data = await loadOrders(user);
+
+        if (active) {
+          setOrders(data);
+        }
+      } catch (error) {
+        console.error("Failed to load orders", error);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    refreshOrders();
+
+    const refreshInterval = setInterval(
+      refreshOrders,
+      30000
+    );
+
+    return () => {
+      active = false;
+      clearInterval(refreshInterval);
+    };
+  }, [navigate, user]);
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);

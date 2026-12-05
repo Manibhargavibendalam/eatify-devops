@@ -1,25 +1,18 @@
 const Firm = require("../models/Firm");
-const firm = require("../models/Firm");
 const Vendor = require("../models/Vendor");
-const multer = require("multer");
-const path = require("path");
-
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "uploads/");
-  },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + path.extname(file.originalname));
-  },
-});
-
-const upload = multer({ storage: storage });
+const { uploadImage } = require("../middlewares/uploadMiddleware");
+const { createStorageService } = require("../services/storageService");
+const { cleanupRejectedUpload } = require("../services/uploadCleanup");
 
 const addFirm = async (req, res) => {
+  let storage;
+  let image;
+  let documentSaved = false;
+
   try {
     const { firmName, area, category, region, offer } = req.body;
 
-    const image = req.file ? req.file.filename : undefined;
+
 
     const vendor = await Vendor.findById(req.vendorId);
     if (!vendor) {
@@ -33,6 +26,11 @@ const addFirm = async (req, res) => {
         message:"Vendor can have only one firm",
       })
     }
+    if (req.file) {
+      storage = createStorageService();
+      image = await storage.saveImage(req.file);
+    }
+
     const firm = new Firm({
       firmName,
       area,
@@ -44,6 +42,7 @@ const addFirm = async (req, res) => {
     });
 
     const savedFirm = await firm.save();
+    documentSaved = true;
 
     const firmId = savedFirm._id;
 
@@ -57,7 +56,21 @@ const addFirm = async (req, res) => {
       firmId: firmId,
     });
   } catch (error) {
-    console.error("addFirm error:", error.message);
+    await cleanupRejectedUpload({
+      storage,
+      filename: image,
+      documentSaved,
+      error
+    });
+
+    if ([400, 413, 415].includes(error.statusCode)) {
+      return res.status(error.statusCode).json({
+        success: false,
+        error: error.message
+      });
+    }
+
+    console.error("Restaurant creation failed");
 
     // Handle duplicate key error
     if (error.code === 11000) {
@@ -70,7 +83,6 @@ const addFirm = async (req, res) => {
 
     return res.status(500).json({
       error: "Internal server error",
-      details: error.message,
     });
   }
 };
@@ -93,4 +105,4 @@ const deleteFirmById = async (req, res) => {
   }
 };
 
-module.exports = { addFirm: [upload.single("image"), addFirm], deleteFirmById };
+module.exports = { addFirm: [uploadImage, addFirm], deleteFirmById };

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: vendor-dashboard
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "eatify.labels" . | nindent 4 }}
+
+spec:
+  replicas: {{ .Values.vendor.replicaCount }}
+
+  selector:
+    matchLabels:
+      app: vendor-dashboard
+
+  template:
+    metadata:
+      labels:
+        app: vendor-dashboard
+
+    spec:
+      automountServiceAccountToken: false
+
+      containers:
+        - name: vendor-dashboard
+
+          image: "{{ .Values.vendor.image.repository }}:{{ .Values.vendor.image.tag }}"
+          imagePullPolicy: {{ .Values.vendor.image.pullPolicy }}
+
+          ports:
+            - containerPort: 80
+
+          resources:
+            {{- toYaml .Values.vendor.resources | nindent 12 }}
+
+          securityContext:
+            allowPrivilegeEscalation: false
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 80
+            periodSeconds: 5
+            failureThreshold: 12
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            periodSeconds: 15
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            periodSeconds: 5

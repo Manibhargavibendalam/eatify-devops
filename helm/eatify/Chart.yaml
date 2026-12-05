@@ -1,0 +1,6 @@
+apiVersion: v2
+name: eatify
+description: Helm chart for the Eatify MERN food delivery application
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

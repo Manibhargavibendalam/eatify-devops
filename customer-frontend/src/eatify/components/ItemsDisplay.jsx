@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React from "react";
 import { itemData } from "../data";
 
 const ItemsDisplay = ({ onItemClick }) => {
-  const [displayItem, setDisplayItem] = useState(itemData);
+  const displayItem = itemData;
 
   const handleItemClick = (itemName) => {
     if (onItemClick) {

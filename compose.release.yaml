@@ -1,0 +1,3 @@
+services:
+  customer-frontend:
+    image: eatify-customer:v2

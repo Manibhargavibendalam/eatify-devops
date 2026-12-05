@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: customer-frontend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "eatify.labels" . | nindent 4 }}
+
+spec:
+  {{- if not .Values.customer.autoscaling.enabled }}
+  replicas: {{ .Values.customer.replicaCount }}
+  {{- end }}
+
+  revisionHistoryLimit: 5
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+
+  selector:
+    matchLabels:
+      app: customer-frontend
+
+  template:
+    metadata:
+      labels:
+        app: customer-frontend
+
+    spec:
+      automountServiceAccountToken: false
+
+      containers:
+        - name: customer-frontend
+
+          image: "{{ .Values.customer.image.repository }}:{{ .Values.customer.image.tag }}"
+          imagePullPolicy: {{ .Values.customer.image.pullPolicy }}
+
+          ports:
+            - containerPort: 80
+
+          resources:
+            {{- toYaml .Values.customer.resources | nindent 12 }}
+
+          securityContext:
+            allowPrivilegeEscalation: false
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 80
+            periodSeconds: 5
+            failureThreshold: 12
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            periodSeconds: 15
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            periodSeconds: 5

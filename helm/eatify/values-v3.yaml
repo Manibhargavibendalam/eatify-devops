@@ -1,0 +1,11 @@
+backend:
+  image:
+    tag: "v3"
+
+customer:
+  image:
+    tag: "v3"
+
+vendor:
+  image:
+    tag: "v3"

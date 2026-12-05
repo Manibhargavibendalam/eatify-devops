@@ -1,0 +1,97 @@
+backend:
+  replicaCount: 1
+
+  strategy:
+    type: Recreate
+
+  serviceAccount:
+    create: false
+    name: default
+
+  image:
+    repository: eatify-backend
+    tag: "v1"
+    pullPolicy: Never
+
+  service:
+    type: ClusterIP
+    port: 4000
+
+  config:
+    PORT: "4000"
+    NODE_ENV: "production"
+    PAYPAL_MODE: "sandbox"
+    STORAGE_DRIVER: "local"
+    AWS_REGION: ""
+    S3_BUCKET_NAME: ""
+    AWS_EC2_METADATA_DISABLED: "true"
+
+  existingSecret: backend-secret
+
+  persistence:
+    enabled: true
+    existingClaim: backend-uploads-pvc
+    mountPath: /app/uploads
+
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+customer:
+  replicaCount: 1
+
+  image:
+    repository: eatify-customer
+    tag: "v1"
+    pullPolicy: Never
+
+  service:
+    type: ClusterIP
+    port: 80
+
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "32Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 50
+    scaleDownStabilizationSeconds: 60
+
+vendor:
+  replicaCount: 1
+
+  image:
+    repository: eatify-vendor
+    tag: "v1"
+    pullPolicy: Never
+
+  service:
+    type: ClusterIP
+    port: 80
+
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "32Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+
+ingress:
+  enabled: true
+  className: traefik
+
+  hosts:
+    customer: eatify.test
+    vendor: vendor.eatify.test

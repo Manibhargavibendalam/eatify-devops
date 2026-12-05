@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import Login from "../components/forms/Login";
@@ -16,23 +16,10 @@ const LandingPage = () => {
   const [showProduct, setShowProduct] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [showAllProducts, setShowAllProducts] = useState(false);
-  const [showLogOut, setShowLogOut] = useState(false);
-  const [showFirmTitle, setShowFirmTitle] = useState(true);
-  const [firmName, setFirmName] = useState("");
+  const [showLogOut, setShowLogOut] = useState(() => Boolean(localStorage.getItem("loginToken")));
+  const [showFirmTitle, setShowFirmTitle] = useState(() => !localStorage.getItem("firmName"));
+  const [firmName, setFirmName] = useState(() => localStorage.getItem("firmName") || "");
   const [showUserDetails, setShowUserDetails] = useState(false);
-
-  useEffect(() => {
-    const loginToken = localStorage.getItem("loginToken");
-    const storedFirmName = localStorage.getItem("firmName");
-
-    if (loginToken) {
-      setShowLogOut(true); // Show logout when logged in
-    }
-    if (storedFirmName) {
-      setFirmName(storedFirmName);
-      setShowFirmTitle(false); // Hide "Add Firm" if firm exists
-    }
-  }, []);
 
   const LogOutHandler = () => {
     if (!window.confirm("Are you sure to logout?")) return;

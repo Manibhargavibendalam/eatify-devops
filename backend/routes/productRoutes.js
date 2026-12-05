@@ -1,20 +1,41 @@
+const express = require("express");
+const productController = require("../controllers/productController");
+const imageController = require("../controllers/imageController");
+const verifyToken = require("../middlewares/verifyToken");
 
-const express= require('express');
-const path = require('path');
-const productController=require("../controllers/productController");
+const {
+    authorizeFirm,
+    authorizeProduct
+} = require("../middlewares/authorizeOwnership");
 
-const router=express.Router();
+const router = express.Router();
 
-router.post('/add-product/:firmId',productController.addProduct);
-router.get('/:firmId/products',productController.getProductByFirm);
+// Protected: Add product
+router.post(
+    "/add-product/:firmId",
+    verifyToken,
+    authorizeFirm,
+    productController.addProduct
+);
 
-router.get('/uploads/:imageName',(req,res)=>{
-    const imageName=req.params.imageName;
-    res.setHeader('Content-Type','image/jpeg');
-    res.sendFile(path.join(__dirname,'..','uploads',imageName));
-});
+// Public: Retrieve products by firm
+router.get(
+    "/:firmId/products",
+    productController.getProductByFirm
+);
 
+// Public: Retrieve product image
+router.get(
+    "/uploads/:imageName",
+    imageController.getImage
+);
 
-router.delete('/:productId',productController.deleteProductById);
+// Protected: Delete product
+router.delete(
+    "/:productId",
+    verifyToken,
+    authorizeProduct,
+    productController.deleteProductById
+);
 
-module.exports=router;
+module.exports = router;

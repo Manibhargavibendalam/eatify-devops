@@ -1,20 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TopBar from "../components/TopBar";
 import { FiTrash2, FiPlus, FiMinus, FiArrowLeft, FiShoppingBag } from "react-icons/fi";
 import { API_URL } from "../api";
 
 const Cart = () => {
-  const [cart, setCart] = useState([]);
-  const [user, setUser] = useState(null);
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("cart") || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  const user = localStorage.getItem("user");
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
-    const storedUser = localStorage.getItem("user");
-    setCart(savedCart);
-    setUser(storedUser);
-  }, []);
 
   const updateCart = (newCart) => {
     setCart(newCart);

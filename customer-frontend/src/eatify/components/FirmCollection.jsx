@@ -9,20 +9,39 @@ const FirmCollection = () => {
   const [activeCategory, setActiveCategory] = useState("all");
   const [loading, setLoading] = useState(true);
 
-  const firmDataHandler = async () => {
-    try {
-      const response = await fetch(`${API_URL}/vendor/all-vendors`);
-      const newFirmData = await response.json();
-      setFirmData(newFirmData.vendors || []);
-      setLoading(false);
-    } catch (error) {
-      console.error("firm data not fetched", error);
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    firmDataHandler();
+    const controller = new AbortController();
+
+    async function loadFirms() {
+      try {
+        const response = await fetch(
+          `${API_URL}/vendor/all-vendors`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch restaurants");
+        }
+
+        const data = await response.json();
+
+        if (!controller.signal.aborted) {
+          setFirmData(data.vendors || []);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Restaurant data not fetched", error);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadFirms();
+
+    return () => controller.abort();
   }, []);
 
   const filterHandler = (region, category) => {

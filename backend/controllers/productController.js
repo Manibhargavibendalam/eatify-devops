@@ -1,24 +1,17 @@
 const Product=require("../models/Product");
 const Firm=require("../models/Firm");
-const multer = require("multer");
-const path = require("path");
-
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "uploads/");
-  },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + path.extname(file.originalname));
-  },
-});
-
-const upload = multer({ storage: storage });
-
+const { uploadImage } = require("../middlewares/uploadMiddleware");
+const { createStorageService } = require("../services/storageService");
+const { cleanupRejectedUpload } = require("../services/uploadCleanup");
 
 const addProduct=async(req,res)=>{
+    let storage;
+    let image;
+    let documentSaved = false;
+
     try{
         const {productName,price,category,bestSeller,description}=req.body;
-        const image=req.file?req.file.filename:undefined;
+
 
         const firmId=req.params.firmId;
         const firm=await Firm.findById(firmId);
@@ -30,11 +23,17 @@ const addProduct=async(req,res)=>{
         }
 
 
+        if (req.file) {
+            storage = createStorageService();
+            image = await storage.saveImage(req.file);
+        }
+
         const product=new Product({
             productName,price,category,bestSeller,description,image,firm:firm._id
         })
 
         const savedProduct=await product.save();
+        documentSaved = true;
         firm.products.push(savedProduct._id);
 
         await firm.save();
@@ -45,7 +44,21 @@ const addProduct=async(req,res)=>{
         })
 
     }catch(error){
-        console.error(error);
+        await cleanupRejectedUpload({
+            storage,
+            filename: image,
+            documentSaved,
+            error
+        });
+
+        if ([400, 413, 415].includes(error.statusCode)) {
+            return res.status(error.statusCode).json({
+                success: false,
+                error: error.message
+            });
+        }
+
+        console.error("Product creation failed");
         return res.status(500).json({
             error:"Internal server error"
         })
@@ -99,4 +112,4 @@ const deleteProductById=async(req,res)=>{
     }   
 }
 
-module.exports={addProduct:[upload.single('image'),addProduct],getProductByFirm, deleteProductById};
+module.exports={addProduct:[uploadImage,addProduct],getProductByFirm, deleteProductById};

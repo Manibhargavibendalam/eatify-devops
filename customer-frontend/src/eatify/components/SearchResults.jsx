@@ -58,7 +58,7 @@ const SearchResults = ({ searchQuery, onClearSearch }) => {
                 });
               });
             }
-          } catch (err) {
+          } catch {
             console.log(`No products for ${restaurant.firmName}`);
           }
         }

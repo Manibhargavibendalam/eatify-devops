@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: vendor-dashboard
+  namespace: eatify
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: vendor-dashboard
+
+  template:
+    metadata:
+      labels:
+        app: vendor-dashboard
+
+    spec:
+      automountServiceAccountToken: false
+
+      containers:
+        - name: vendor-dashboard
+          image: eatify-vendor:v1
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 80
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "32Mi"
+
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+
+          securityContext:
+            allowPrivilegeEscalation: false
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 80
+            periodSeconds: 5
+            failureThreshold: 12
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            periodSeconds: 15
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            periodSeconds: 5

@@ -16,13 +16,37 @@ console.log("PayPal Client ID (runtime):", PAYPAL_CLIENT_ID);
 
 
 const Payment = () => {
-  const [cart, setCart] = useState([]);
-  const [user, setUser] = useState(null);
+  const [user] = useState(() => localStorage.getItem("user"));
+
+  const [cart] = useState(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("cart") || "[]"
+      );
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
   const [paymentMethod, setPaymentMethod] = useState("paypal");
   const [processing, setProcessing] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
-  const [savedAddresses, setSavedAddresses] = useState([]);
-  const [selectedAddress, setSelectedAddress] = useState(null);
+  const [savedAddresses, setSavedAddresses] = useState(() => {
+    if (!user) return [];
+
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(`addresses_${user}`) || "[]"
+      );
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [selectedAddress, setSelectedAddress] = useState(
+    () => savedAddresses[0] || null
+  );
   const [showAddressSelector, setShowAddressSelector] = useState(false);
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [newAddress, setNewAddress] = useState({
@@ -36,30 +60,15 @@ const Payment = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
-    const storedUser = localStorage.getItem("user");
-
-    if (!storedUser) {
+    if (!user) {
       navigate("/login");
       return;
     }
 
-    if (savedCart.length === 0) {
+    if (cart.length === 0) {
       navigate("/cart");
-      return;
     }
-
-    setCart(savedCart);
-    setUser(storedUser);
-
-    // Load saved addresses
-    const userAddresses = JSON.parse(localStorage.getItem(`addresses_${storedUser}`) || "[]");
-    setSavedAddresses(userAddresses);
-
-    if (userAddresses.length > 0) {
-      setSelectedAddress(userAddresses[0]);
-    }
-  }, [navigate]);
+  }, [navigate, user, cart.length]);
 
   const getSubtotal = () => {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0);

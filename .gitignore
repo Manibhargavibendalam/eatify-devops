@@ -36,3 +36,25 @@ serviceAccountKey.json
 .vscode/
 .idea/
 .DS_Store
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+*.tfplan.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Generated Helm packages
+helm/packages/*.tgz
+
+# Environment credentials
+.env
+.env.*
+!.env.example

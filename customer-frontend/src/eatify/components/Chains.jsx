@@ -7,26 +7,41 @@ import { ColorRing } from "react-loader-spinner";
 
 const Chains = () => {
   const [vendorData, setVendorData] = useState([]);
-  const [scrollPosition, setScrollPosition] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  const vendorFirmHandler = async () => {
-    try {
-      const response = await fetch(`${API_URL}/vendor/all-vendors`);
-
-      const newData = await response.json();
-      setVendorData(newData);
-      console.log("this is api data", newData);
-      setLoading(false);
-    } catch (error) {
-      alert("Failed to fetch data");
-      console.error("Failed to fetch data");
-      setLoading(true);
-    }
-  };
-
   useEffect(() => {
-    vendorFirmHandler();
+    const controller = new AbortController();
+
+    async function loadVendors() {
+      try {
+        const response = await fetch(
+          `${API_URL}/vendor/all-vendors`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch vendors");
+        }
+
+        const data = await response.json();
+
+        if (!controller.signal.aborted) {
+          setVendorData(data);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to fetch data", error);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadVendors();
+
+    return () => controller.abort();
   }, []);
 
   const handleScroll = (direction) => {
@@ -79,7 +94,6 @@ const Chains = () => {
       <section
         className="chainSection"
         id="chainGallery"
-        onScroll={(e) => setScrollPosition(e.target.scrollLeft)}
       >
         {vendorData.vendors &&
           vendorData.vendors.map((vendor) => {

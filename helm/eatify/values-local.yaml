@@ -1,0 +1,50 @@
+backend:
+  replicaCount: 1
+
+  image:
+    repository: eatify-backend
+    tag: "v1"
+    pullPolicy: Never
+
+  config:
+    NODE_ENV: "production"
+    PAYPAL_MODE: "sandbox"
+
+  existingSecret: backend-secret
+
+  persistence:
+    existingClaim: backend-uploads-pvc
+
+
+customer:
+  replicaCount: 1
+
+  image:
+    repository: eatify-customer
+    tag: "v1"
+    pullPolicy: Never
+
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 50
+    scaleDownStabilizationSeconds: 60
+
+
+vendor:
+  replicaCount: 1
+
+  image:
+    repository: eatify-vendor
+    tag: "v1"
+    pullPolicy: Never
+
+
+ingress:
+  enabled: true
+  className: traefik
+
+  hosts:
+    customer: eatify.test
+    vendor: vendor.eatify.test

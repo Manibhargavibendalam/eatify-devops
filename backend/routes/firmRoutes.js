@@ -1,19 +1,33 @@
-const express=require('express');
-const path=require('path');
-const firmController=require('../controllers/firmController');
-const verifyToken=require('../middlewares/verifyToken');
+const express = require("express");
+const firmController = require("../controllers/firmController");
+const imageController = require("../controllers/imageController");
+const verifyToken = require("../middlewares/verifyToken");
 
-const router=express.Router();
+const {
+    authorizeFirm
+} = require("../middlewares/authorizeOwnership");
 
-router.post('/addFirm',verifyToken,firmController.addFirm);
+const router = express.Router();
 
-router.get('/uploads/:imageName',(req,res)=>{
-    const imageName=req.params.imageName;
-    res.setHeader('Content-Type','image/jpeg');
-    res.sendFile(path.join(__dirname,'..','uploads',imageName));
-});
+// Protected: Add restaurant
+router.post(
+    "/addFirm",
+    verifyToken,
+    firmController.addFirm
+);
 
-router.delete('/:firmId',firmController.deleteFirmById);
+// Public: Retrieve restaurant image
+router.get(
+    "/uploads/:imageName",
+    imageController.getImage
+);
 
+// Protected: Delete restaurant
+router.delete(
+    "/:firmId",
+    verifyToken,
+    authorizeFirm,
+    firmController.deleteFirmById
+);
 
-module.exports=router;
+module.exports = router;

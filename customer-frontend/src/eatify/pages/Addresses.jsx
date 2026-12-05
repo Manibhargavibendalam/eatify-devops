@@ -4,8 +4,20 @@ import TopBar from "../components/TopBar";
 import { FiArrowLeft, FiPlus, FiEdit2, FiTrash2, FiMapPin, FiCheck, FiHome, FiBriefcase } from "react-icons/fi";
 
 const Addresses = () => {
-  const [addresses, setAddresses] = useState([]);
-  const [user, setUser] = useState(null);
+  const [user] = useState(() => localStorage.getItem("user"));
+
+  const [addresses, setAddresses] = useState(() => {
+    if (!user) return [];
+
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(`addresses_${user}`) || "[]"
+      );
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
   const [showForm, setShowForm] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
   const [formData, setFormData] = useState({
@@ -19,17 +31,10 @@ const Addresses = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (!storedUser) {
+    if (!user) {
       navigate("/login");
-      return;
     }
-    setUser(storedUser);
-
-    // Load saved addresses
-    const savedAddresses = JSON.parse(localStorage.getItem(`addresses_${storedUser}`) || "[]");
-    setAddresses(savedAddresses);
-  }, [navigate]);
+  }, [navigate, user]);
 
   const resetForm = () => {
     setFormData({

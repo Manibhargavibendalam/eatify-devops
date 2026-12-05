@@ -7,29 +7,54 @@ import { FiStar, FiClock, FiArrowLeft, FiPlus, FiMinus } from "react-icons/fi";
 const ProductMenu = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("cart") || "[]"
+      );
+
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
   const { firmId, firmName } = useParams();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
-    setCart(savedCart);
-  }, []);
+    const controller = new AbortController();
 
-  const productHandler = async () => {
-    try {
-      const response = await fetch(`${API_URL}/product/${firmId}/products`);
-      const newProductData = await response.json();
-      setProducts(newProductData.products || []);
-      setLoading(false);
-    } catch (error) {
-      console.error("Products failed to fetch", error);
-      setLoading(false);
+    async function loadProducts() {
+      try {
+        const response = await fetch(
+          `${API_URL}/product/${firmId}/products`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch products");
+        }
+
+        const data = await response.json();
+
+        if (!controller.signal.aborted) {
+          setProducts(data.products || []);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Products failed to fetch", error);
+          setProducts([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
     }
-  };
 
-  useEffect(() => {
-    productHandler();
+    loadProducts();
+
+    return () => controller.abort();
   }, [firmId]);
 
   const addToCart = (product) => {

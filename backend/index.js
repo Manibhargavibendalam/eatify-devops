@@ -1,3 +1,4 @@
+const imageController = require("./controllers/imageController");
 require('dotenv').config();
 
 const express = require('express');
@@ -52,10 +53,7 @@ app.use('/order', orderRoutes);
 app.use('/payment', paymentRoutes);
 
 // Serve uploaded images
-app.use(
-    '/uploads',
-    express.static(path.join(__dirname, 'uploads'))
-);
+app.get("/uploads/:imageName", imageController.getImage);
 
 // Existing test route
 app.get('/home', (req, res) => {
