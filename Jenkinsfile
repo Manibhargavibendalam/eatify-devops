@@ -13,6 +13,20 @@ pipeline {
         timeout(time: 45, unit: 'MINUTES')
     }
 
+    parameters {
+        booleanParam(
+            name: 'DEPLOY_LOCAL',
+            defaultValue: false,
+            description: 'Deploy to local Minikube after successful CI'
+        )
+
+        string(
+            name: 'PAYPAL_CLIENT_ID',
+            defaultValue: '',
+            description: 'PayPal Sandbox public client ID'
+        )
+    }
+
     environment {
         PATH = "/usr/local/bin:/usr/bin:/bin:/snap/bin:${env.PATH}"
     }
@@ -101,6 +115,8 @@ pipeline {
                       -t eatify-backend:$IMAGE_TAG backend/
 
                     docker build --pull \
+                      --build-arg VITE_API_URL=/api \
+                      --build-arg VITE_PAYPAL_CLIENT_ID="$PAYPAL_CLIENT_ID" \
                       -t eatify-customer:$IMAGE_TAG customer-frontend/
 
                     docker build --pull \
@@ -161,6 +177,103 @@ pipeline {
                 '''
             }
         }
+        stage('Deployment Preflight') {
+            when {
+                expression { params.DEPLOY_LOCAL }
+            }
+            steps {
+                sh '''
+                    set -e
+
+                    test "$(kubectl config current-context)" = "minikube"
+
+                    test -n "$PAYPAL_CLIENT_ID"
+
+                    kubectl get deployments -n eatify
+
+                    helm status eatify                       -n eatify --kube-context minikube
+
+                    kubectl auth can-i patch deployments -n eatify
+
+                    docker inspect                       --format '{{.State.Running}}' minikube |
+                      grep -qx true
+                '''
+            }
+        }
+
+        stage('Import Images into Minikube') {
+            when {
+                expression { params.DEPLOY_LOCAL }
+            }
+            steps {
+                sh '''#!/bin/bash
+                    set -euo pipefail
+
+                    for component in backend customer vendor
+                    do
+                        IMAGE="eatify-$component:$IMAGE_TAG"
+
+                        docker save "$IMAGE" |
+                        docker exec -i minikube ctr                           --namespace k8s.io images import -
+
+                        docker exec minikube crictl inspecti                           "docker.io/library/$IMAGE" > /dev/null
+                    done
+                '''
+            }
+        }
+
+        stage('Deploy and Verify') {
+            when {
+                expression { params.DEPLOY_LOCAL }
+            }
+            steps {
+                sh '''#!/bin/bash
+                    set -euo pipefail
+
+                    PREVIOUS_REVISION=$(helm history eatify                       -n eatify --kube-context minikube                       -o json | python3 -c '
+import json, sys
+history = json.load(sys.stdin)
+print(next(r["revision"] for r in reversed(history)
+           if r["status"] == "deployed"))
+')
+
+                    echo "Previous revision: $PREVIOUS_REVISION"
+
+                    helm upgrade eatify helm/eatify                       --namespace eatify                       --kube-context minikube                       -f helm/eatify/values-local.yaml                       --set-string backend.image.tag="$IMAGE_TAG"                       --set-string customer.image.tag="$IMAGE_TAG"                       --set-string vendor.image.tag="$IMAGE_TAG"                       --rollback-on-failure                       --wait --timeout 5m
+
+                    verify_release() {
+                        for deployment in backend customer-frontend vendor-dashboard
+                        do
+                            kubectl --context minikube                               rollout status deployment/$deployment                               -n eatify --timeout=120s || return 1
+                        done
+
+                        for url in                           http://eatify.test/                           http://vendor.eatify.test/                           http://eatify.test/api/health/live                           http://eatify.test/api/health/ready                           http://vendor.eatify.test/api/health/ready                           http://eatify.test/uploads/1770116606827-.png
+                        do
+                            echo "Checking $url"
+
+                            curl --fail --silent --show-error                               --retry 5 --retry-delay 3                               --max-time 15                               -o /dev/null "$url" || return 1
+                        done
+                    }
+
+                    if ! verify_release; then
+                        echo "Verification failed. Rolling back."
+
+                        helm rollback eatify "$PREVIOUS_REVISION"                           -n eatify                           --kube-context minikube                           --wait --timeout 5m
+
+                        verify_release || echo "Rollback verification failed"
+
+                        exit 1
+                    fi
+
+                    echo "Deployment verification successful"
+
+                    kubectl --context minikube get pods -n eatify
+
+                    helm list -n eatify --kube-context minikube
+                '''
+            }
+        }
+
     }
 
     post {
@@ -172,7 +285,7 @@ pipeline {
         }
 
         success {
-            echo "CI successful. Images built and scanned."
+            echo "All requested pipeline stages completed successfully."
         }
 
         failure {
