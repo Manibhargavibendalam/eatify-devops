@@ -96,7 +96,7 @@ async function seed() {
                 region: [data.region],
                 category: [data.category],
                 offer: '10% OFF',
-                $addToSet: { vendor: vendor._id }
+                vendor: [vendor._id]
             },
             {
                 upsert: true,
@@ -107,21 +107,21 @@ async function seed() {
 
         await Vendor.updateOne(
             { _id: vendor._id },
-            { $addToSet: { firm: firm._id } }
+            { $set: { firm: [firm._id] } }
         );
 
         for (const [name, price, category] of data.products) {
             const product = await Product.findOneAndUpdate(
                 {
                     productName: name,
-                    firm: firm._id
+                    firm: { $in: [firm._id] }
                 },
                 {
                     price,
                     category: [category],
                     bestSeller: false,
                     description: 'Synthetic DevOps test product',
-                    $addToSet: { firm: firm._id }
+                    $set: { firm: [firm._id] }
                 },
                 {
                     upsert: true,
@@ -148,6 +148,7 @@ async function seed() {
 seed()
     .catch(err => {
         console.error('Seed failed:', err.name, err.code || '');
+        if (err.code === 2) console.error(err.message);
         process.exitCode = 1;
     })
     .finally(() => mongoose.disconnect());
