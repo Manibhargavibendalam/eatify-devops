@@ -6,6 +6,7 @@ const mongoose = require('mongoose');
 const bodyParser = require('body-parser');
 const path = require('path');
 const cors = require('cors');
+const { createMetrics } = require('./services/metrics');
 
 const vendorRoutes = require('./routes/vendorRoutes');
 const firmRoutes = require('./routes/firmRoutes');
@@ -16,6 +17,9 @@ const paymentRoutes = require('./routes/paymentRoutes');
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+const metrics = createMetrics(mongoose.connection);
+
+app.use(metrics.middleware);
 app.use(cors());
 app.use(bodyParser.json());
 
@@ -104,4 +108,8 @@ if (!process.env.MONGO_URI) {
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server is running on port ${PORT}`);
     connectWithRetry();
+
+    if (process.env.METRICS_ENABLED === 'true') {
+        metrics.startServer(9464);
+    }
 });

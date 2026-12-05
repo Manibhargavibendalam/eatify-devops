@@ -21,6 +21,12 @@ spec:
     metadata:
       labels:
         app: backend
+      {{- if .Values.backend.metrics.enabled }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "9464"
+      {{- end }}
 
     spec:
       serviceAccountName: {{ .Values.backend.serviceAccount.name }}
@@ -65,6 +71,15 @@ spec:
 
           ports:
             - containerPort: 4000
+            {{- if .Values.backend.metrics.enabled }}
+            - name: metrics
+              containerPort: 9464
+              protocol: TCP
+            {{- end }}
+
+          env:
+            - name: METRICS_ENABLED
+              value: {{ .Values.backend.metrics.enabled | quote }}
 
           envFrom:
             - configMapRef:

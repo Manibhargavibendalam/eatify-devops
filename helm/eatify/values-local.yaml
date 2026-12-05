@@ -1,4 +1,6 @@
 backend:
+  metrics:
+    enabled: true
   replicaCount: 1
 
   image:

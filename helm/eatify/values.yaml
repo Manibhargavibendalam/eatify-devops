@@ -1,4 +1,6 @@
 backend:
+  metrics:
+    enabled: false
   replicaCount: 1
 
   strategy:
