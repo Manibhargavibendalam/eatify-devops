@@ -10,7 +10,7 @@ backend:
     NODE_ENV: "production"
     PAYPAL_MODE: "sandbox"
 
-  existingSecret: backend-secret
+  existingSecret: backend-local-secret
 
   persistence:
     existingClaim: backend-uploads-pvc

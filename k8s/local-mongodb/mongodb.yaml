@@ -1,0 +1,106 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-local
+  namespace: eatify
+spec:
+  clusterIP: None
+  selector:
+    app: mongodb-local
+  ports:
+    - name: mongodb
+      port: 27017
+      targetPort: 27017
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb-local
+  namespace: eatify
+spec:
+  serviceName: mongodb-local
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: mongodb-local
+
+  template:
+    metadata:
+      labels:
+        app: mongodb-local
+
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+
+      containers:
+        - name: mongodb
+          image: mongo:8.0
+          imagePullPolicy: Never
+
+          args:
+            - "--bind_ip_all"
+            - "--auth"
+            - "--wiredTigerCacheSizeGB"
+            - "0.25"
+
+          ports:
+            - name: mongodb
+              containerPort: 27017
+
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-local-secret
+                  key: username
+
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-local-secret
+                  key: password
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+
+          startupProbe:
+            tcpSocket:
+              port: 27017
+            periodSeconds: 5
+            failureThreshold: 30
+
+          readinessProbe:
+            tcpSocket:
+              port: 27017
+            periodSeconds: 5
+
+          livenessProbe:
+            tcpSocket:
+              port: 27017
+            periodSeconds: 15
+            failureThreshold: 3
+
+          securityContext:
+            allowPrivilegeEscalation: false
+
+          volumeMounts:
+            - name: mongodb-data
+              mountPath: /data/db
+
+  volumeClaimTemplates:
+    - metadata:
+        name: mongodb-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 2Gi
