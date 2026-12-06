@@ -61,3 +61,11 @@ helm/packages/*.tgz
 
 # Generated vulnerability reports
 security/reports/
+
+# Disaster recovery backup artifacts
+*.archive.gz
+*.archive.gz.sha256
+eatify_uploads-*.tar.gz
+eatify_uploads-*.tar.gz.sha256
+eatify-backups/
+uploads-restore-*/
