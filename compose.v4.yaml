@@ -1,12 +1,45 @@
 services:
   backend:
     image: eatify-backend:v4
+    build: !reset null
     environment:
       STORAGE_DRIVER: local
       AWS_EC2_METADATA_DISABLED: "true"
 
   customer-frontend:
     image: eatify-customer:v4
+    build: !reset null
+    user: '0:0'
+    read_only: false
+    cap_drop: !reset []
+    security_opt: !reset []
+    tmpfs: !reset []
+    ports: !override
+      - "127.0.0.1:3000:80"
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/health
 
   vendor-dashboard:
     image: eatify-vendor:v4
+    build: !reset null
+    user: '0:0'
+    read_only: false
+    cap_drop: !reset []
+    security_opt: !reset []
+    tmpfs: !reset []
+    ports: !override
+      - "127.0.0.1:3001:80"
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/health

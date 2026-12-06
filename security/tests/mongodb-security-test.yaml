@@ -1,0 +1,98 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: mongodb-security-test
+  namespace: eatify-mongo-test
+  labels:
+    app: mongodb-security-test
+
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 30
+
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 999
+    fsGroup: 999
+
+  containers:
+    - name: mongodb
+      image: mongo:8.0
+      imagePullPolicy: Never
+
+      args:
+        - "--bind_ip"
+        - "127.0.0.1"
+        - "--auth"
+        - "--wiredTigerCacheSizeGB"
+        - "0.25"
+
+      env:
+        - name: HOME
+          value: /data/db
+
+        - name: MONGO_INITDB_ROOT_USERNAME
+          value: securitytest
+
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mongo-test-secret
+              key: password
+
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+
+        capabilities:
+          drop:
+            - ALL
+
+        seccompProfile:
+          type: RuntimeDefault
+
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+
+        limits:
+          cpu: 500m
+          memory: 768Mi
+
+      readinessProbe:
+        exec:
+          command:
+            - mongosh
+            - --nodb
+            - --quiet
+            - --eval
+            - 'const c = new Mongo("127.0.0.1:27017"); const a = c.getDB("admin"); if (!a.auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD).ok) quit(1); if (!a.runCommand({ping:1}).ok) quit(1);'
+        periodSeconds: 10
+        timeoutSeconds: 5
+
+      volumeMounts:
+        - name: database
+          mountPath: /data/db
+
+        - name: configdb
+          mountPath: /data/configdb
+
+        - name: temporary
+          mountPath: /tmp
+
+  volumes:
+    - name: database
+      emptyDir:
+        sizeLimit: 512Mi
+
+    - name: configdb
+      emptyDir:
+        sizeLimit: 64Mi
+
+    - name: temporary
+      emptyDir:
+        sizeLimit: 64Mi

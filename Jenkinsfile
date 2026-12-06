@@ -131,6 +131,12 @@ pipeline {
                     docker run --rm --network none \
                       --entrypoint node \
                       eatify-backend:$IMAGE_TAG --test
+
+                    bash security/scripts/test-frontend-container.sh \
+                      eatify-customer:$IMAGE_TAG
+
+                    bash security/scripts/test-frontend-container.sh \
+                      eatify-vendor:$IMAGE_TAG
                 '''
             }
         }

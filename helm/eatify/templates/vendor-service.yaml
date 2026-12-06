@@ -16,5 +16,5 @@ spec:
   ports:
     - name: http
       port: {{ .Values.vendor.service.port }}
-      targetPort: 80
+      targetPort: http
       protocol: TCP

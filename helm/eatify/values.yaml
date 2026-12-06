@@ -12,7 +12,7 @@ backend:
 
   image:
     repository: eatify-backend
-    tag: "v1"
+    tag: "security-v1"
     pullPolicy: Never
 
   service:
@@ -48,7 +48,7 @@ customer:
 
   image:
     repository: eatify-customer
-    tag: "v1"
+    tag: "security-v1"
     pullPolicy: Never
 
   service:
@@ -75,7 +75,7 @@ vendor:
 
   image:
     repository: eatify-vendor
-    tag: "v1"
+    tag: "security-v1"
     pullPolicy: Never
 
   service:

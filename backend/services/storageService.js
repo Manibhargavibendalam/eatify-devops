@@ -64,12 +64,15 @@ function createStorageService({
         const filename = `${randomUUID()}.${extension}`;
 
         if (driver === "local") {
-            await fs.mkdir(uploadDir, { recursive: true });
+            await fs.mkdir(uploadDir, {
+                recursive: true,
+                mode: 0o750
+            });
 
             await fs.writeFile(
                 path.join(uploadDir, filename),
                 file.buffer,
-                { flag: "wx" }
+                { flag: "wx", mode: 0o640 }
             );
         } else {
             await client.send(

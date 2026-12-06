@@ -6,7 +6,7 @@ services:
     build:
       context: ./backend
 
-    image: eatify-backend:v1
+    image: eatify-backend:security-v1
 
     container_name: eatify-backend
 
@@ -43,12 +43,27 @@ services:
         VITE_API_URL: /api
         VITE_PAYPAL_CLIENT_ID: ${VITE_PAYPAL_CLIENT_ID}
 
-    image: eatify-customer:v1
+    image: eatify-customer:security-v1
 
     container_name: eatify-customer
 
+    user: "101:101"
+    read_only: true
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+
+    environment:
+      BACKEND_HOST: backend
+
     ports:
-      - "127.0.0.1:3000:80"
+      - "127.0.0.1:3000:8080"
 
     depends_on:
       backend:
@@ -66,7 +81,7 @@ services:
         - -q
         - -O
         - /dev/null
-        - http://127.0.0.1/health
+        - http://127.0.0.1:8080/health
       interval: 30s
       timeout: 5s
       retries: 3
@@ -78,12 +93,27 @@ services:
       args:
         VITE_API_URL: /api
 
-    image: eatify-vendor:v1
+    image: eatify-vendor:security-v1
 
     container_name: eatify-vendor
 
+    user: "101:101"
+    read_only: true
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+
+    environment:
+      BACKEND_HOST: backend
+
     ports:
-      - "127.0.0.1:3001:80"
+      - "127.0.0.1:3001:8080"
 
     depends_on:
       backend:
@@ -101,7 +131,7 @@ services:
         - -q
         - -O
         - /dev/null
-        - http://127.0.0.1/health
+        - http://127.0.0.1:8080/health
       interval: 30s
       timeout: 5s
       retries: 3

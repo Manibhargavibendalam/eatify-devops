@@ -45,9 +45,23 @@ spec:
             - |
               cp -rn /app/uploads/. /seed/
               chown -R 1000:1000 /seed
+              find /seed -type d -exec chmod 750 {} +
+              find /seed -type f -exec chmod 640 {} +
 
           securityContext:
             runAsUser: 0
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+            seccompProfile:
+              type: RuntimeDefault
 
           resources:
             requests:
@@ -95,6 +109,12 @@ spec:
             runAsUser: 1000
             runAsGroup: 1000
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
 
           startupProbe:
             httpGet:
@@ -120,15 +140,20 @@ spec:
             timeoutSeconds: 3
             failureThreshold: 3
 
-          {{- if .Values.backend.persistence.enabled }}
           volumeMounts:
+            - name: backend-tmp
+              mountPath: /tmp
+            {{- if .Values.backend.persistence.enabled }}
             - name: uploads
               mountPath: {{ .Values.backend.persistence.mountPath }}
-          {{- end }}
+            {{- end }}
 
-      {{- if .Values.backend.persistence.enabled }}
       volumes:
+        - name: backend-tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        {{- if .Values.backend.persistence.enabled }}
         - name: uploads
           persistentVolumeClaim:
             claimName: {{ .Values.backend.persistence.existingClaim }}
-      {{- end }}
+        {{- end }}

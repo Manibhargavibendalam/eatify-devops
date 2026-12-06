@@ -17,7 +17,6 @@ rules:
       - services
       - configmaps
       - secrets
-      - serviceaccounts
     verbs:
       - get
       - list
@@ -26,6 +25,14 @@ rules:
       - update
       - patch
       - delete
+
+  - apiGroups: [""]
+    resources:
+      - serviceaccounts
+    verbs:
+      - get
+      - list
+      - watch
 
   - apiGroups: ["apps"]
     resources:

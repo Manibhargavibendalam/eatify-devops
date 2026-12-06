@@ -50,6 +50,9 @@ spec:
               containerPort: 27017
 
           env:
+            - name: HOME
+              value: /data/db
+
             - name: MONGO_INITDB_ROOT_USERNAME
               valueFrom:
                 secretKeyRef:
@@ -88,11 +91,35 @@ spec:
             failureThreshold: 3
 
           securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
 
           volumeMounts:
             - name: mongodb-data
               mountPath: /data/db
+
+            - name: mongodb-tmp
+              mountPath: /tmp
+
+            - name: mongodb-configdb
+              mountPath: /data/configdb
+
+      volumes:
+        - name: mongodb-tmp
+          emptyDir:
+            sizeLimit: 64Mi
+
+        - name: mongodb-configdb
+          emptyDir:
+            sizeLimit: 64Mi
 
   volumeClaimTemplates:
     - metadata:

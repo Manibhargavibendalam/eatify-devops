@@ -134,3 +134,99 @@ test("Invalid storage driver is rejected", () => {
         /Unsupported storage driver/
     );
 });
+
+test("New local image has restricted file permissions", async () => {
+    const directory = await fs.mkdtemp(
+        path.join(os.tmpdir(), "eatify-file-mode-")
+    );
+
+    try {
+        const storage = createStorageService({
+            driver: "local",
+            uploadDir: directory
+        });
+
+        const filename = await storage.saveImage(image);
+
+        const stats = await fs.stat(
+            path.join(directory, filename)
+        );
+
+        const permissions = stats.mode & 0o777;
+        const expected = 0o640 & ~process.umask();
+
+        assert.equal(permissions, expected);
+
+        assert.equal(permissions & 0o007, 0);
+        assert.equal(permissions & 0o111, 0);
+        assert.equal(permissions & 0o020, 0);
+
+        assert.deepEqual(
+            await fs.readFile(path.join(directory, filename)),
+            png
+        );
+    } finally {
+        await fs.rm(directory, {
+            recursive: true,
+            force: true
+        });
+    }
+});
+
+test("New upload directory has restricted permissions", async () => {
+    const directory = await fs.mkdtemp(
+        path.join(os.tmpdir(), "eatify-dir-mode-")
+    );
+
+    try {
+        const uploadDir = path.join(directory, "uploads");
+
+        const storage = createStorageService({
+            driver: "local",
+            uploadDir
+        });
+
+        await storage.saveImage(image);
+
+        const stats = await fs.stat(uploadDir);
+
+        const permissions = stats.mode & 0o777;
+        const expected = 0o750 & ~process.umask();
+
+        assert.equal(permissions, expected);
+
+        assert.equal(permissions & 0o007, 0);
+        assert.equal(permissions & 0o020, 0);
+    } finally {
+        await fs.rm(directory, {
+            recursive: true,
+            force: true
+        });
+    }
+});
+
+test("Saving an image preserves existing directory permissions", async () => {
+    const directory = await fs.mkdtemp(
+        path.join(os.tmpdir(), "eatify-existing-mode-")
+    );
+
+    try {
+        await fs.chmod(directory, 0o700);
+
+        const storage = createStorageService({
+            driver: "local",
+            uploadDir: directory
+        });
+
+        await storage.saveImage(image);
+
+        const stats = await fs.stat(directory);
+
+        assert.equal(stats.mode & 0o777, 0o700);
+    } finally {
+        await fs.rm(directory, {
+            recursive: true,
+            force: true
+        });
+    }
+});

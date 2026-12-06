@@ -1,3 +1,9 @@
+# LEGACY CONFIGURATION - HISTORICAL REFERENCE ONLY
+# These image versions predate the current frontend port and
+# container security changes.
+# Do not deploy with the current Helm chart.
+# Use values-local.yaml for current Minikube deployments.
+
 backend:
   image:
     tag: "v3"
