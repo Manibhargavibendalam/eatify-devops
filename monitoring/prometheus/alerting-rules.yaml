@@ -1,0 +1,125 @@
+groups:
+  - name: eatify-application
+    interval: 30s
+    rules:
+      - alert: BackendDown
+        expr: |
+          (
+            up{namespace="eatify",app="backend",job="kubernetes-pods"} == 0
+          )
+          or
+          absent(up{namespace="eatify",app="backend",job="kubernetes-pods"})
+        for: 1m
+        labels:
+          severity: critical
+          service: eatify-backend
+        annotations:
+          summary: "Eatify backend metrics unavailable"
+          description: "Prometheus cannot scrape the backend or the backend target is missing."
+
+      - alert: MongoDBDisconnected
+        expr: |
+          eatify_mongodb_connected{namespace="eatify",app="backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: eatify-backend
+        annotations:
+          summary: "MongoDB disconnected"
+          description: "The Eatify backend has lost its MongoDB connection."
+
+      - alert: HighHTTPErrorRate
+        expr: |
+          (
+            sum(rate(eatify_http_requests_total{namespace="eatify",app="backend",status_code=~"5.."}[5m]))
+            /
+            sum(rate(eatify_http_requests_total{namespace="eatify",app="backend"}[5m]))
+          ) > 0.05
+          and
+          sum(rate(eatify_http_requests_total{namespace="eatify",app="backend"}[5m])) >= 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: eatify-backend
+        annotations:
+          summary: "High HTTP server error rate"
+          description: "More than 5% of recent backend requests returned HTTP 5xx errors."
+
+      - alert: HighAPILatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(eatify_http_request_duration_seconds_bucket{namespace="eatify",app="backend"}[5m])
+            )
+          ) > 1
+          and
+          sum(rate(eatify_http_requests_total{namespace="eatify",app="backend"}[5m])) >= 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: eatify-backend
+        annotations:
+          summary: "High backend API latency"
+          description: "Estimated P95 request latency exceeds one second."
+
+  - name: eatify-infrastructure
+    interval: 30s
+    rules:
+      - alert: BackendHighMemory
+        expr: |
+          (
+            max by (namespace, pod, container) (
+              container_memory_working_set_bytes{namespace="eatify",container="backend"}
+            )
+            /
+            max by (namespace, pod, container) (
+              kube_pod_container_resource_limits{namespace="eatify",container="backend",resource="memory"} > 0
+            )
+          ) > 0.8
+        for: 3m
+        labels:
+          severity: warning
+          service: eatify-backend
+        annotations:
+          summary: "Backend container memory usage is high"
+          description: "Backend working-set memory exceeds 80% of its configured limit."
+
+      - alert: DeploymentUnavailable
+        expr: |
+          max by (namespace, deployment) (
+            kube_deployment_spec_replicas{namespace="eatify"}
+          )
+          >
+          max by (namespace, deployment) (
+            kube_deployment_status_replicas_available{namespace="eatify"}
+          )
+        for: 2m
+        labels:
+          severity: warning
+          service: eatify
+        annotations:
+          summary: "Eatify deployment has unavailable replicas"
+          description: "A deployment has fewer available replicas than its desired replica count."
+
+      - alert: FrequentContainerRestarts
+        expr: |
+          increase(kube_pod_container_status_restarts_total{namespace="eatify"}[10m]) >= 3
+        for: 1m
+        labels:
+          severity: warning
+          service: eatify
+        annotations:
+          summary: "Frequent application container restarts"
+          description: "A container has an estimated three or more restarts within ten minutes."
+
+      - alert: PersistentVolumeNotBound
+        expr: |
+          kube_persistentvolumeclaim_status_phase{namespace="eatify",phase=~"Pending|Lost"} == 1
+        for: 2m
+        labels:
+          severity: critical
+          service: eatify
+        annotations:
+          summary: "Eatify persistent volume claim is not bound"
+          description: "An application PVC is in the Pending or Lost phase."
