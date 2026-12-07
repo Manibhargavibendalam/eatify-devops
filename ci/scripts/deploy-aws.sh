@@ -154,7 +154,7 @@ verify_url() {
 
     PF_PID=$!
 
-    for attempt in $(seq 1 20)
+    for attempt in $(seq 1 60)
     do
         port=$(sed -n \
             's/.*127\.0\.0\.1:\([0-9]*\) ->.*/\1/p' \
@@ -202,8 +202,8 @@ verify_release() {
             --timeout=120s || return 1
     done
 
-    verify_url backend 4000 /api/health/live || return 1
-    verify_url backend 4000 /api/health/ready || return 1
+    verify_url backend 4000 /health/live || return 1
+    verify_url backend 4000 /health/ready || return 1
 
     verify_url customer-frontend 80 / || return 1
     verify_url customer-frontend 80 /api/health/ready || return 1
