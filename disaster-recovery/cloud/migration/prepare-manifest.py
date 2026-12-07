@@ -134,4 +134,3 @@ print("\nManifest:", output)
 print("Unavailable image report:", report)
 
 print("FINAL MANIFEST: SUCCESS")
-

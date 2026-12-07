@@ -94,4 +94,3 @@ for filename, sources in results.items():
         print("NOT FOUND:", filename)
 
 print("Recovery inventory:", output)
-

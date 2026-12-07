@@ -148,4 +148,3 @@ output.chmod(0o600)
 
 print("\nManifest:", output)
 print("IMAGE MIGRATION AUDIT: COMPLETE")
-

@@ -87,4 +87,3 @@ connectivity failures and subsequently resumed.
 
 HTTP integrity verification does not replace browser
 rendering and authenticated business workflow testing.
-

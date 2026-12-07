@@ -124,4 +124,3 @@ for filename, resize in files:
     print("Image repair: SUCCESS")
 
 print("\nALL IMAGE REPAIRS: SUCCESS")
-

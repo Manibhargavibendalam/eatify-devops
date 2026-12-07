@@ -375,4 +375,3 @@ print(
 print("Failed images: 0")
 print("Report:", report)
 print("S3 IMAGE MIGRATION: SUCCESS")
-
