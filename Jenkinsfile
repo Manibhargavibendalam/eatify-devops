@@ -20,6 +20,12 @@ pipeline {
             description: 'Deploy to local Minikube after successful CI'
         )
 
+        booleanParam(
+            name: 'DEPLOY_AWS',
+            defaultValue: false,
+            description: 'Deploy to AWS EKS after successful CI'
+        )
+
         string(
             name: 'PAYPAL_CLIENT_ID',
             defaultValue: '',
@@ -59,6 +65,7 @@ pipeline {
                     trivy --version
                     kubectl version --client
                     helm version
+                    aws --version
                 '''
             }
         }
@@ -180,6 +187,9 @@ pipeline {
                 sh '''
                     helm lint helm/eatify \
                       -f helm/eatify/values-local.yaml
+
+                    helm lint helm/eatify \
+                      -f helm/eatify/values-aws.yaml
                 '''
             }
         }
@@ -277,6 +287,31 @@ print(next(r["revision"] for r in reversed(history)
 
                     helm list -n eatify --kube-context minikube
                 '''
+            }
+        }
+
+
+        stage('Deploy to AWS EKS') {
+            when {
+                expression { params.DEPLOY_AWS }
+            }
+
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'eatify-aws-session',
+                        variable: 'AWS_SHARED_CREDENTIALS_FILE'
+                    )
+                ]) {
+                    sh '''#!/bin/bash
+                        set +x
+                        set -euo pipefail
+
+                        test -n "$PAYPAL_CLIENT_ID"
+
+                        bash ci/scripts/deploy-aws.sh
+                    '''
+                }
             }
         }
 
