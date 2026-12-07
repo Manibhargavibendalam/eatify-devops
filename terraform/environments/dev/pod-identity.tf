@@ -66,6 +66,16 @@ resource "aws_iam_role" "backend_pod" {
 
 data "aws_iam_policy_document" "backend_s3" {
   statement {
+    sid     = "ListApplicationUploadBucket"
+    effect  = "Allow"
+    actions = ["s3:ListBucket"]
+
+    resources = [
+      module.storage.bucket_arn
+    ]
+  }
+
+  statement {
     sid    = "ManageUploadObjects"
     effect = "Allow"
 
