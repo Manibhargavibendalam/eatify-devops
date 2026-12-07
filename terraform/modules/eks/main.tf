@@ -3,10 +3,10 @@
 # ========================================
 
 resource "aws_eks_cluster" "main" {
-  name     = "${var.name_prefix}-eks"
-  role_arn = var.cluster_role_arn
-  version  = var.cluster_version
-
+  name                      = "${var.name_prefix}-eks"
+  role_arn                  = var.cluster_role_arn
+  version                   = var.cluster_version
+  enabled_cluster_log_types = ["authenticator"]
   access_config {
     authentication_mode                         = "API"
     bootstrap_cluster_creator_admin_permissions = true

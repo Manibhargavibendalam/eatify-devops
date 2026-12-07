@@ -1,4 +1,6 @@
 backend:
+  metrics:
+    enabled: true
   replicaCount: 1
 
   strategy:
@@ -8,8 +10,8 @@ backend:
       maxSurge: 1
 
   image:
-    repository: placeholder.invalid/eatify-dev/backend
-    tag: "v1"
+    repository: 115963246957.dkr.ecr.ap-south-1.amazonaws.com/eatify-dev/backend
+    tag: "ci-10-0179532"
     pullPolicy: IfNotPresent
 
   serviceAccount:
@@ -21,7 +23,7 @@ backend:
     PAYPAL_MODE: "sandbox"
     STORAGE_DRIVER: "s3"
     AWS_REGION: "ap-south-1"
-    S3_BUCKET_NAME: "eatify-placeholder-bucket"
+    S3_BUCKET_NAME: "eatify-dev-uploads-115963246957-ap-south-1"
     AWS_EC2_METADATA_DISABLED: "true"
 
   existingSecret: backend-secret
@@ -33,8 +35,8 @@ customer:
   replicaCount: 1
 
   image:
-    repository: placeholder.invalid/eatify-dev/customer
-    tag: "v1"
+    repository: 115963246957.dkr.ecr.ap-south-1.amazonaws.com/eatify-dev/customer
+    tag: "ci-10-0179532"
     pullPolicy: IfNotPresent
 
   autoscaling:
@@ -48,8 +50,8 @@ vendor:
   replicaCount: 1
 
   image:
-    repository: placeholder.invalid/eatify-dev/vendor
-    tag: "v1"
+    repository: 115963246957.dkr.ecr.ap-south-1.amazonaws.com/eatify-dev/vendor
+    tag: "ci-10-0179532"
     pullPolicy: IfNotPresent
 
 ingress:

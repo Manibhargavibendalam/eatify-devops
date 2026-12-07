@@ -1,0 +1,20 @@
+server:
+  persistentVolume:
+    enabled: false
+
+  retention: "1d"
+  retentionSize: "512MB"
+
+  resources:
+    requests:
+      cpu: 150m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+
+  service:
+    type: ClusterIP
+
+  ingress:
+    enabled: false

@@ -1,0 +1,11 @@
+persistence:
+  enabled: false
+
+initChownData:
+  enabled: false
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: false
