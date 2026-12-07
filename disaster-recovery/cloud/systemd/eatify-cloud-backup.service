@@ -1,0 +1,14 @@
+[Unit]
+Description=Eatify Cloud MongoDB Backup
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Desktop/DevOps-Projects/eatify-devops
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin:/snap/bin
+Environment=KUBECONFIG=%h/.kube/config
+ExecStart=/bin/bash %h/Desktop/DevOps-Projects/eatify-devops/disaster-recovery/cloud/backup-all.sh
+TimeoutStartSec=15min
+UMask=0077
+NoNewPrivileges=true
+StandardOutput=journal
+StandardError=journal
