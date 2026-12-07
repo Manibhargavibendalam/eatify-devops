@@ -69,3 +69,6 @@ eatify_uploads-*.tar.gz
 eatify_uploads-*.tar.gz.sha256
 eatify-backups/
 uploads-restore-*/
+
+__pycache__/
+*.pyc
